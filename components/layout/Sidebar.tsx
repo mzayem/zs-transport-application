@@ -3,16 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import {
-  RiDashboardLine,
-  RiPrinterLine,
-  RiTimeLine,
-} from "@remixicon/react";
+import { RiDashboardLine, RiPrinterLine, RiTimeLine } from "@remixicon/react";
 import { SIDEBAR_NAV, SITE, type SidebarNavItem } from "@/lib/data";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
-const NAV_ICONS: Record<SidebarNavItem["icon"], React.ComponentType<{ className?: string }>> = {
+const NAV_ICONS: Record<
+  SidebarNavItem["icon"],
+  React.ComponentType<{ className?: string }>
+> = {
   dashboard: RiDashboardLine,
   printer: RiPrinterLine,
 };
@@ -59,7 +58,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               <RiTimeLine
                 className={cn(
                   "size-3.5 shrink-0",
-                  isActive ? "text-primary-foreground/70" : "text-muted-foreground/60",
+                  isActive
+                    ? "text-primary-foreground/70"
+                    : "text-muted-foreground/60",
                 )}
               />
             )}
