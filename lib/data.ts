@@ -5,18 +5,15 @@ export const SITE = {
   name: "Z&S Transport",
 };
 
-export type FeatureStatus = "live" | "coming-soon";
-
 export type SidebarNavItem = {
   label: string;
   href: string;
   icon: "dashboard" | "printer";
-  status: FeatureStatus;
 };
 
 export const SIDEBAR_NAV: SidebarNavItem[] = [
-  { label: "Dashboard", href: "/", icon: "dashboard", status: "live" },
-  { label: "Card Printing", href: "/card-printing", icon: "printer", status: "coming-soon" },
+  { label: "Dashboard", href: "/", icon: "dashboard" },
+  { label: "Card Printing", href: "/card-printing", icon: "printer" },
 ];
 
 export type DashboardTile = {
@@ -25,7 +22,6 @@ export type DashboardTile = {
   description: string;
   icon: "printer";
   href: string;
-  status: FeatureStatus;
 };
 
 export const DASHBOARD_TILES: DashboardTile[] = [
@@ -35,6 +31,5 @@ export const DASHBOARD_TILES: DashboardTile[] = [
     description: "Print bus and coach passes directly from the dashboard.",
     icon: "printer",
     href: "/card-printing",
-    status: "coming-soon",
   },
 ];

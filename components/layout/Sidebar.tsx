@@ -3,9 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { RiDashboardLine, RiPrinterLine, RiTimeLine } from "@remixicon/react";
+import { RiDashboardLine, RiPrinterLine } from "@remixicon/react";
 import { SIDEBAR_NAV, SITE, type SidebarNavItem } from "@/lib/data";
-import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const NAV_ICONS: Record<
@@ -24,26 +23,12 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {SIDEBAR_NAV.map((item) => {
         const Icon = NAV_ICONS[item.icon];
         const isActive = pathname === item.href;
-        const isLive = item.status === "live";
-
-        const handleClick = (e: React.MouseEvent) => {
-          if (isLive) {
-            onNavigate?.();
-            return;
-          }
-          e.preventDefault();
-          toast.add({
-            title: "Coming Soon",
-            description: `${item.label} isn't available yet — check back soon.`,
-            type: "info",
-          });
-        };
 
         return (
           <Link
             key={item.label}
             href={item.href}
-            onClick={handleClick}
+            onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
@@ -54,16 +39,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon className="size-4.5 shrink-0" />
             <span className="flex-1">{item.label}</span>
-            {!isLive && (
-              <RiTimeLine
-                className={cn(
-                  "size-3.5 shrink-0",
-                  isActive
-                    ? "text-primary-foreground/70"
-                    : "text-muted-foreground/60",
-                )}
-              />
-            )}
           </Link>
         );
       })}

@@ -2,6 +2,7 @@ import { RiErrorWarningLine, RiLinksLine } from "@remixicon/react";
 
 import { decodePrintApplication } from "@/lib/card-printing";
 import CardPrintingView from "./CardPrintingView";
+import { LinkEntryForm } from "./LinkEntryForm";
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -54,6 +55,7 @@ export default async function CardPrintingPage({
           <p className="text-sm leading-relaxed text-muted-foreground">
             {copy.description}
           </p>
+          {result.error === "missing" && <LinkEntryForm />}
         </div>
       </div>
     );
