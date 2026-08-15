@@ -27,6 +27,18 @@ import { BusPassCard, PASS_TYPE_COPY, type PassType } from "@/components/bus-pas
 import type { PrintApplication } from "@/lib/card-printing";
 import { verifyApplicationPin } from "./actions";
 
+function subscribeNever() {
+  return () => {};
+}
+
+function useMounted() {
+  return React.useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -48,6 +60,7 @@ function PinGate({
   const [status, setStatus] = React.useState<"idle" | "checking" | "error">(
     "idle",
   );
+  const mounted = useMounted();
 
   const submit = async (value: string) => {
     if (value.length !== 6 || status === "checking") return;
@@ -80,27 +93,38 @@ function PinGate({
         </p>
       </div>
 
-      <InputOTP
-        maxLength={6}
-        pattern={REGEXP_ONLY_DIGITS}
-        value={pin}
-        onChange={(value) => {
-          setPin(value);
-          if (status === "error") setStatus("idle");
-        }}
-        onComplete={submit}
-        disabled={status === "checking"}
-      >
-        <InputOTPGroup>
+      {mounted ? (
+        <InputOTP
+          maxLength={6}
+          pattern={REGEXP_ONLY_DIGITS}
+          value={pin}
+          onChange={(value) => {
+            setPin(value);
+            if (status === "error") setStatus("idle");
+          }}
+          onComplete={submit}
+          disabled={status === "checking"}
+        >
+          <InputOTPGroup>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <InputOTPSlot
+                key={index}
+                index={index}
+                aria-invalid={status === "error"}
+              />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
+      ) : (
+        <div className="flex items-center rounded-lg" aria-hidden>
           {Array.from({ length: 6 }).map((_, index) => (
-            <InputOTPSlot
+            <div
               key={index}
-              index={index}
-              aria-invalid={status === "error"}
+              className="flex size-8 items-center justify-center border-y border-r border-input text-sm first:rounded-l-lg first:border-l last:rounded-r-lg"
             />
           ))}
-        </InputOTPGroup>
-      </InputOTP>
+        </div>
+      )}
 
       {status === "checking" && (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">

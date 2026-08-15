@@ -27,7 +27,7 @@ export default function Header() {
           width={160}
           height={43}
           priority
-          className="h-8 w-auto"
+          className="h-8 w-auto dark:brightness-0 dark:invert"
         />
       </Link>
 
