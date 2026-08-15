@@ -73,7 +73,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-border bg-background md:flex">
+    <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-border bg-background md:flex print:hidden">
       <div className="flex h-16 shrink-0 items-center border-b border-border px-5">
         <Image
           src="/images/ZS-Main-logo.png"

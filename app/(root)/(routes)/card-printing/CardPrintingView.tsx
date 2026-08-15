@@ -5,11 +5,17 @@ import {
   RiPrinterLine,
   RiShieldKeyholeLine,
   RiErrorWarningLine,
-  RiBusLine,
 } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 
 import {
@@ -17,6 +23,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { BusPassCard, PASS_TYPE_COPY, type PassType } from "@/components/bus-pass/BusPassCard";
 import type { PrintApplication } from "@/lib/card-printing";
 import { verifyApplicationPin } from "./actions";
 
@@ -86,7 +93,11 @@ function PinGate({
       >
         <InputOTPGroup>
           {Array.from({ length: 6 }).map((_, index) => (
-            <InputOTPSlot key={index} index={index} aria-invalid={status === "error"} />
+            <InputOTPSlot
+              key={index}
+              index={index}
+              aria-invalid={status === "error"}
+            />
           ))}
         </InputOTPGroup>
       </InputOTP>
@@ -120,62 +131,124 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function PrintableCard({ application }: { application: PrintApplication }) {
+function DetailsPanel({
+  application,
+  passType,
+  onPassTypeChange,
+}: {
+  application: PrintApplication;
+  passType: PassType;
+  onPassTypeChange: (value: PassType) => void;
+}) {
   const studentName =
     `${application.student_first_name} ${application.student_last_name}`.trim();
 
   return (
+    <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 print:hidden">
+      <div>
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Student
+        </span>
+        <h2 className="font-heading text-xl font-semibold text-foreground">
+          {studentName}
+        </h2>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Pass type
+        </span>
+        <Select
+          value={passType}
+          onValueChange={(value) => onPassTypeChange(value as PassType)}
+        >
+          <SelectTrigger className="max-w-56">
+            <SelectValue>
+              {(value: PassType) => `${PASS_TYPE_COPY[value].label} Pass`}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="term">Term Pass</SelectItem>
+            <SelectItem value="annual">Annual Pass</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="h-px bg-border" />
+
+      <div className="grid grid-cols-2 gap-4">
+        <DetailRow
+          label="Date of birth"
+          value={formatDate(application.student_dob)}
+        />
+        <DetailRow label="School" value={application.school_name} />
+        <DetailRow label="Bus route" value={application.bus_route} />
+        <DetailRow
+          label="Pass order no."
+          value={application.pass_order_number}
+        />
+      </div>
+
+      <div className="h-px bg-border" />
+
+      <div className="grid grid-cols-2 gap-4">
+        <DetailRow label="Parent / guardian" value={application.parent_name} />
+        <DetailRow
+          label="Relationship"
+          value={application.parent_relationship}
+        />
+        <DetailRow label="Phone" value={application.parent_phone} />
+        <DetailRow label="Email" value={application.parent_email} />
+      </div>
+
+      <div className="h-px bg-border" />
+
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+        <span>Application {application.id}</span>
+        <span>Issued {formatDate(application.created_at)}</span>
+      </div>
+    </div>
+  );
+}
+
+function PrintableCard({ application }: { application: PrintApplication }) {
+  const [passType, setPassType] = React.useState<PassType>("term");
+
+  return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2 print:hidden">
+      <style>{`
+        @media print {
+          @page { size: 3.375in 2.125in; margin: 0; }
+        }
+      `}</style>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="font-heading text-xl font-semibold text-foreground">
           Bus Pass — Ready to Print
         </h1>
-        <Button onClick={() => window.print()}>
-          <RiPrinterLine />
-          Print
-        </Button>
-      </div>
-
-      <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card print:border-0 print:shadow-none">
-        <div className="flex items-center gap-2 bg-primary px-6 py-4 text-primary-foreground">
-          <RiBusLine className="size-5" />
-          <span className="font-heading text-sm font-semibold uppercase tracking-wide">
-            ZS Transport — Student Bus Pass
+        <div className="flex flex-col items-end gap-1">
+          <Button onClick={() => window.print()}>
+            <RiPrinterLine />
+            Print
+          </Button>
+          <span className="text-[11px] text-muted-foreground">
+            Prints at standard card size — 3.37in × 2.13in
           </span>
         </div>
+      </div>
 
-        <div className="flex flex-col gap-5 p-6">
-          <div>
-            <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              Student
-            </span>
-            <h2 className="font-heading text-xl font-semibold text-foreground">
-              {studentName}
-            </h2>
-          </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_auto]">
+        <DetailsPanel
+          application={application}
+          passType={passType}
+          onPassTypeChange={setPassType}
+        />
 
-          <div className="grid grid-cols-2 gap-4">
-            <DetailRow label="Date of birth" value={formatDate(application.student_dob)} />
-            <DetailRow label="School" value={application.school_name} />
-            <DetailRow label="Bus route" value={application.bus_route} />
-            <DetailRow label="Pass order no." value={application.pass_order_number} />
-          </div>
-
-          <div className="h-px bg-border" />
-
-          <div className="grid grid-cols-2 gap-4">
-            <DetailRow label="Parent / guardian" value={application.parent_name} />
-            <DetailRow label="Relationship" value={application.parent_relationship} />
-            <DetailRow label="Phone" value={application.parent_phone} />
-            <DetailRow label="Email" value={application.parent_email} />
-          </div>
-
-          <div className="h-px bg-border" />
-
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Application {application.id}</span>
-            <span>Issued {formatDate(application.created_at)}</span>
-          </div>
+        <div className="flex flex-col items-center gap-2 print:contents">
+          <BusPassCard application={application} passType={passType} />
+          <span className="text-[11px] text-muted-foreground print:hidden">
+            Standard ID card size (CR80) — 3.37in × 2.13in
+          </span>
         </div>
       </div>
     </div>

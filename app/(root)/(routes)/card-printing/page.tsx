@@ -60,7 +60,7 @@ export default async function CardPrintingPage({
   }
 
   return (
-    <div className="flex flex-1 flex-col p-6 md:p-8">
+    <div className="flex flex-1 flex-col p-6 md:p-8 print:p-0">
       <CardPrintingView application={result.application} />
     </div>
   );

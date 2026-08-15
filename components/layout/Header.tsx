@@ -19,7 +19,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-5 md:hidden">
+    <header className="sticky top-0 z-50 flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-5 md:hidden print:hidden">
       <Link href="/" aria-label={`${SITE.name} — home`} className="flex items-center">
         <Image
           src="/images/ZS-Main-logo.png"
