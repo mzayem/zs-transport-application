@@ -17,6 +17,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { AdminPanel } from "@/components/layout/AdminPanel";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "zs-sidebar-collapsed";
@@ -110,7 +111,11 @@ export function SidebarNav({
   );
 }
 
-export default function Sidebar() {
+export default function Sidebar({
+  adminAuthenticated = false,
+}: {
+  adminAuthenticated?: boolean;
+}) {
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   return (
     <TooltipProvider delay={100}>
@@ -148,6 +153,8 @@ export default function Sidebar() {
         </div>
 
         <SidebarNav collapsed={collapsed} />
+
+        <AdminPanel authenticated={adminAuthenticated} collapsed={collapsed} />
 
         <button
           type="button"

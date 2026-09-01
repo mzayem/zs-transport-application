@@ -18,7 +18,7 @@ export const PASS_TYPE_COPY: Record<
 };
 
 function StudentPhoto({ src }: { src: string }) {
-  if (!src || !/^https?:\/\//.test(src)) {
+  if (!src || !/^(https?:\/\/|data:image\/)/.test(src)) {
     return (
       <div className="flex size-full items-center justify-center">
         <RiUserLine className="size-8 text-[#1c1c5c]/30" />

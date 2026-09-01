@@ -14,8 +14,13 @@ import { RiMenuLine, RiCloseLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/data";
 import { SidebarNav } from "@/components/layout/Sidebar";
+import { AdminPanel } from "@/components/layout/AdminPanel";
 
-export default function Header() {
+export default function Header({
+  adminAuthenticated = false,
+}: {
+  adminAuthenticated?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -57,6 +62,7 @@ export default function Header() {
 
           <div id="mobile-nav" className="flex flex-1 flex-col overflow-y-auto">
             <SidebarNav onNavigate={() => setOpen(false)} />
+            <AdminPanel authenticated={adminAuthenticated} />
           </div>
         </DrawerContent>
       </Drawer>
