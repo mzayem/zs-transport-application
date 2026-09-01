@@ -75,7 +75,7 @@ export function ManualPrintView() {
   const [busRoute, setBusRoute] = React.useState("");
   const [passType, setPassType] = React.useState<PassType>("term");
 
-  const [photoMode, setPhotoMode] = React.useState<PhotoMode>("url");
+  const [photoMode, setPhotoMode] = React.useState<PhotoMode>("upload");
   const [photoUrl, setPhotoUrl] = React.useState("");
   const [photoDataUrl, setPhotoDataUrl] = React.useState("");
   const [photoFileName, setPhotoFileName] = React.useState("");
@@ -146,8 +146,8 @@ export function ManualPrintView() {
             Print a bus pass manually
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Fill in the student&apos;s details — the pass on the right
-            updates as you type.
+            Fill in the student&apos;s details — the pass on the right updates
+            as you type.
           </p>
         </div>
 
@@ -164,17 +164,6 @@ export function ManualPrintView() {
             value={fields.student_last_name}
             onChange={set("student_last_name")}
           />
-          <Field
-            label="Date of birth"
-            type="date"
-            value={fields.student_dob}
-            onChange={set("student_dob")}
-          />
-          <Field
-            label="School"
-            value={fields.school_name}
-            onChange={set("school_name")}
-          />
 
           <div className="flex flex-col gap-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -188,8 +177,8 @@ export function ManualPrintView() {
               <SelectTrigger>
                 <SelectValue placeholder="Select a route">
                   {(value: string) =>
-                    BUS_ROUTES.find((route) => route.value === value)
-                      ?.label ?? value
+                    BUS_ROUTES.find((route) => route.value === value)?.label ??
+                    value
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -221,18 +210,6 @@ export function ManualPrintView() {
             <div className="inline-flex rounded-lg border border-border p-0.5">
               <button
                 type="button"
-                onClick={() => setPhotoMode("url")}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                  photoMode === "url"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                URL
-              </button>
-              <button
-                type="button"
                 onClick={() => setPhotoMode("upload")}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
@@ -242,6 +219,18 @@ export function ManualPrintView() {
                 )}
               >
                 Upload
+              </button>
+              <button
+                type="button"
+                onClick={() => setPhotoMode("url")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  photoMode === "url"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                URL
               </button>
             </div>
           </div>
@@ -270,37 +259,6 @@ export function ManualPrintView() {
               />
             </label>
           )}
-        </div>
-
-        <div className="h-px bg-border" />
-
-        <span className="text-xs font-medium text-muted-foreground">
-          Parent / guardian (optional — shown on screen only, not printed)
-        </span>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Parent / guardian name"
-            value={fields.parent_name}
-            onChange={set("parent_name")}
-          />
-          <Field
-            label="Relationship"
-            value={fields.parent_relationship}
-            onChange={set("parent_relationship")}
-          />
-          <Field
-            label="Phone"
-            type="tel"
-            value={fields.parent_phone}
-            onChange={set("parent_phone")}
-          />
-          <Field
-            label="Email"
-            type="email"
-            value={fields.parent_email}
-            onChange={set("parent_email")}
-          />
         </div>
 
         <Button type="submit" disabled={!isValid} className="self-end">

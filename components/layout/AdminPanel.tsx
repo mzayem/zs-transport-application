@@ -11,14 +11,14 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/toast";
 import { adminLogin, adminLogout } from "@/lib/admin-actions";
@@ -61,7 +61,7 @@ function PanelButton({
   );
 }
 
-function AdminLoginDrawer({
+function AdminLoginDialog({
   open,
   onOpenChange,
   onSuccess,
@@ -117,17 +117,17 @@ function AdminLoginDrawer({
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="mx-auto w-full max-w-sm">
-        <form onSubmit={submit} className="flex flex-1 flex-col">
-          <DrawerHeader>
-            <DrawerTitle>Admin login</DrawerTitle>
-            <DrawerDescription>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>Admin login</DialogTitle>
+            <DialogDescription>
               Enter the admin password to print bus passes manually.
-            </DrawerDescription>
-          </DrawerHeader>
+            </DialogDescription>
+          </DialogHeader>
 
-          <div className="flex flex-col gap-2 p-4">
+          <div className="flex flex-col gap-2">
             <input
               ref={inputRef}
               type="password"
@@ -145,17 +145,17 @@ function AdminLoginDrawer({
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
 
-          <DrawerFooter className="flex-row justify-end gap-2">
-            <DrawerClose render={<Button type="button" variant="outline" />}>
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>
               Cancel
-            </DrawerClose>
+            </DialogClose>
             <Button type="submit" disabled={!password || checking}>
               {checking ? "Checking..." : "Log in"}
             </Button>
-          </DrawerFooter>
+          </DialogFooter>
         </form>
-      </DrawerContent>
-    </Drawer>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -201,6 +201,7 @@ export function AdminPanel({
             label="Manual print"
             collapsed={collapsed}
             render={<Link href="/card-printing/admin" />}
+            nativeButton={false}
           />
           <PanelButton
             icon={RiLogoutBoxLine}
@@ -219,7 +220,7 @@ export function AdminPanel({
         />
       )}
 
-      <AdminLoginDrawer
+      <AdminLoginDialog
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         onSuccess={() => {

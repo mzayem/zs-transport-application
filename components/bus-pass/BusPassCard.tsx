@@ -9,13 +9,18 @@ import type { PrintApplication } from "@/lib/card-printing";
 
 export type PassType = "term" | "annual";
 
-export const PASS_TYPE_COPY: Record<
-  PassType,
-  { label: string; validity: string }
-> = {
-  term: { label: "Term", validity: "Valid for one school term" },
-  annual: { label: "Annual", validity: "Valid for one school year" },
+export const PASS_TYPE_COPY: Record<PassType, { label: string }> = {
+  term: { label: "Term" },
+  annual: { label: "Annual" },
 };
+
+function getValidityLabel(passType: PassType): string {
+  const year = new Date().getFullYear();
+  if (passType === "term") {
+    return `Valid from Sept-Dec ${String(year).slice(-2)}`;
+  }
+  return `Valid from ${year}/${year + 1} School Year`;
+}
 
 function StudentPhoto({ src }: { src: string }) {
   if (!src || !/^(https?:\/\/|data:image\/)/.test(src)) {
@@ -52,6 +57,7 @@ export function BusPassCard({
   const studentName =
     `${application.student_first_name} ${application.student_last_name}`.trim();
   const copy = PASS_TYPE_COPY[passType];
+  const validity = getValidityLabel(passType);
 
   return (
     <div
@@ -108,7 +114,7 @@ export function BusPassCard({
             <div className="mt-1 flex flex-col gap-1 text-[9px] font-semibold uppercase tracking-wide text-[#1c1c5c]">
               <span className="flex items-center gap-1">
                 <RiCalendarCheckLine className="size-3 shrink-0 text-[#f8a020]" />
-                {copy.validity}
+                {validity}
               </span>
 
               <span className="flex items-center gap-1">
