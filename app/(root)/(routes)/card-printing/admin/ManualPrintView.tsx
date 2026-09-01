@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { RiPrinterLine, RiUpload2Line } from "@remixicon/react";
+import {
+  RiCloseCircleFill,
+  RiPrinterLine,
+  RiUpload2Line,
+} from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 import {
   BusPassCard,
   PASS_TYPE_COPY,
@@ -18,6 +23,9 @@ import {
 } from "@/components/bus-pass/BusPassCard";
 import type { PrintApplication } from "@/lib/card-printing";
 import { cn } from "@/lib/utils";
+
+const MISSING_FIELDS_MESSAGE =
+  "Fill in the student's name, bus route, pass order number, and photo before printing.";
 
 type ManualFields = Omit<
   PrintApplication,
@@ -128,6 +136,22 @@ export function ManualPrintView() {
     if (!isValid) return;
     window.print();
   };
+
+  // Catches printing triggered outside the button — Ctrl+P, the browser
+  // menu, etc. — which bypasses submit()'s isValid check entirely.
+  React.useEffect(() => {
+    const handleBeforePrint = () => {
+      if (!isValid) {
+        toast.add({
+          title: "Missing required information",
+          description: MISSING_FIELDS_MESSAGE,
+          type: "error",
+        });
+      }
+    };
+    window.addEventListener("beforeprint", handleBeforePrint);
+    return () => window.removeEventListener("beforeprint", handleBeforePrint);
+  }, [isValid]);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_auto] print:contents">
@@ -288,7 +312,18 @@ export function ManualPrintView() {
           </Select>
         </div>
 
-        <BusPassCard application={application} passType={passType} />
+        <div className={cn(!isValid && "print:hidden")}>
+          <BusPassCard application={application} passType={passType} />
+        </div>
+
+        {!isValid && (
+          <div className="hidden flex-col items-center justify-center gap-3 p-4 text-center print:fixed print:inset-0 print:flex">
+            <RiCloseCircleFill className="size-12 text-destructive" />
+            <p className="text-sm font-bold text-foreground">
+              Missing Required Information
+            </p>
+          </div>
+        )}
 
         <span className="text-[11px] text-muted-foreground print:hidden">
           Standard ID card size (CR80) — 3.37in × 2.13in
